@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import {
   Sun,
   Cloud,
@@ -18,21 +17,6 @@ interface WeatherIconProps extends Omit<LucideProps, 'condition'> {
 }
 
 export default function WeatherIcon({ iconCode, condition, ...props }: WeatherIconProps) {
-  const iconUrl = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
-
-  if (iconCode) {
-    return (
-      <div {...props} className="relative aspect-square">
-        <Image 
-          src={iconUrl} 
-          alt={condition}
-          fill
-          className="object-contain"
-        />
-      </div>
-    );
-  }
-
   // Fallback to Lucide icons if API icon is not available
   switch (condition) {
     case 'Clear':
