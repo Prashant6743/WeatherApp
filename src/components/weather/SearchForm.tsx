@@ -15,7 +15,7 @@ export function SearchForm() {
         await searchCity(formData);
         formRef.current?.reset();
       }} 
-      className="flex w-full max-w-sm items-center space-x-2"
+      className="flex w-full max-w-xs items-center space-x-2"
     >
       <Input 
         type="text" 

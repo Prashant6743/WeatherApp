@@ -1,15 +1,16 @@
+
 import { Sun } from 'lucide-react';
 import { Suspense } from 'react';
 
 import { getWeather } from '@/app/actions';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { LocationHandler } from '@/components/weather/LocationHandler';
 import { SearchForm } from '@/components/weather/SearchForm';
 import CurrentWeather from '@/components/weather/CurrentWeather';
 import HourlyForecast from '@/components/weather/HourlyForecast';
 import DailyForecast from '@/components/weather/DailyForecast';
 import WeatherAlerts from '@/components/weather/WeatherAlerts';
 import Loading from './loading';
+import { LocationButton } from '@/components/weather/LocationButton';
 
 async function WeatherContent({ city, lat, lon }: { city?: string; lat?: string; lon?: string }) {
   const hasLocation = city || (lat && lon);
@@ -55,18 +56,16 @@ async function WeatherContent({ city, lat, lon }: { city?: string; lat?: string;
           <DailyForecast data={weatherData.daily} minTemp={minDailyTemp} maxTemp={maxDailyTemp} />
         </>
       ) : (
-        !hasLocation && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Welcome to WeatherWise</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Detecting your location or enter a city above to get the weather forecast.
-              </p>
-            </CardContent>
-          </Card>
-        )
+        <Card>
+          <CardHeader>
+            <CardTitle>Welcome to WeatherWise</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+              Enter a city or use your current location to get the weather forecast.
+            </p>
+          </CardContent>
+        </Card>
       )}
     </div>
   );
@@ -83,16 +82,18 @@ export default function Page({
 
   return (
     <div className="min-h-screen bg-background font-body text-foreground">
-      <LocationHandler />
       <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm shadow-sm">
-        <div className="container mx-auto flex max-w-3xl items-center justify-between p-4">
+        <div className="container mx-auto flex max-w-3xl items-center justify-between p-4 gap-4">
           <div className="flex items-center gap-2">
             <Sun className="h-6 w-6 text-primary" />
             <h1 className="text-2xl font-bold font-headline text-primary">
               WeatherWise
             </h1>
           </div>
-          <SearchForm />
+          <div className="flex items-center gap-2">
+            <SearchForm />
+            <LocationButton />
+          </div>
         </div>
       </header>
       <main className="container mx-auto max-w-3xl p-4">
