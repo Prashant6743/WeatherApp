@@ -85,7 +85,7 @@ export function getMockWeatherData(params: { city?: string; lat?: number; lon?: 
     }
   }
 
-  // Default to Delhi
+  // Default to Delhi if no match is found
   const defaultCity = CITIES_DATA.find(c => c.name === 'Delhi')!;
   return generateMockData({ city: defaultCity.name, country: defaultCity.country });
 }
