@@ -2,7 +2,7 @@ import { Sun } from 'lucide-react';
 import { Suspense } from 'react';
 
 import { getWeather } from '@/app/actions';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { LocationHandler } from '@/components/weather/LocationHandler';
 import { SearchForm } from '@/components/weather/SearchForm';
 import CurrentWeather from '@/components/weather/CurrentWeather';
@@ -34,9 +34,9 @@ async function WeatherContent({ city, lat, lon }: { city?: string; lat?: string;
         maxDailyTemp = Math.ceil(Math.max(...weatherData.daily.map(d => d.tempHigh)));
       }
 
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
-      error = 'Could not fetch weather data. Please try a different city.';
+      error = e.message || 'Could not fetch weather data. Please try a different city.';
       locationName = city || 'Unknown Location';
     }
   }
