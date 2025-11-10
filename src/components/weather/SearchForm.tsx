@@ -12,6 +12,7 @@ export function SearchForm() {
         placeholder="Search for a city..."
         aria-label="Search for a city"
         required 
+        suppressHydrationWarning
       />
       <Button type="submit" size="icon" aria-label="Search">
         <Search className="h-4 w-4" />
