@@ -1,12 +1,18 @@
 import type { WeatherData, CurrentWeather, HourlyForecast, DailyForecast, WeatherAlert } from './types';
 
-const CITIES: { [key: string]: { name: string; country: string; lat: number; lon: number } } = {
-  'delhi': { name: 'Delhi', country: 'IN', lat: 28.61, lon: 77.23 },
-  'mumbai': { name: 'Mumbai', country: 'IN', lat: 19.08, lon: 72.88 },
-  'bangalore': { name: 'Bangalore', country: 'IN', lat: 12.97, lon: 77.6 },
-  'kolkata': { name: 'Kolkata', country: 'IN', lat: 22.57, lon: 88.36 },
-  'chennai': { name: 'Chennai', country: 'IN', lat: 13.08, lon: 80.27 },
-};
+const CITIES_DATA: { name: string; state: string; country: string; lat: number; lon: number }[] = [
+  { name: 'Delhi', state: 'Delhi', country: 'IN', lat: 28.61, lon: 77.23 },
+  { name: 'Mumbai', state: 'Maharashtra', country: 'IN', lat: 19.08, lon: 72.88 },
+  { name: 'Bangalore', state: 'Karnataka', country: 'IN', lat: 12.97, lon: 77.6 },
+  { name: 'Kolkata', state: 'West Bengal', country: 'IN', lat: 22.57, lon: 88.36 },
+  { name: 'Chennai', state: 'Tamil Nadu', country: 'IN', lat: 13.08, lon: 80.27 },
+  { name: 'Hyderabad', state: 'Telangana', country: 'IN', lat: 17.38, lon: 78.48 },
+  { name: 'Pune', state: 'Maharashtra', country: 'IN', lat: 18.52, lon: 73.86 },
+  { name: 'Ahmedabad', state: 'Gujarat', country: 'IN', lat: 23.02, lon: 72.57 },
+  { name: 'Jaipur', state: 'Rajasthan', country: 'IN', lat: 26.91, lon: 75.79 },
+  { name: 'Lucknow', state: 'Uttar Pradesh', country: 'IN', lat: 26.85, lon: 80.95 },
+  { name: 'Patna', state: 'Bihar', country: 'IN', lat: 25.59, lon: 85.14 },
+];
 
 const CONDITIONS: CurrentWeather['condition'][] = ["Clear", "Clouds", "Rain", "Drizzle", "Thunderstorm", "Snow", "Mist"];
 
@@ -61,17 +67,18 @@ function generateMockData(location: { city: string, country: string }): WeatherD
 
 export function getMockWeatherData(params: { city?: string; lat?: number; lon?: number }): WeatherData {
   if (params.city) {
-    const cityKey = params.city.toLowerCase();
-    if (CITIES[cityKey]) {
-      const loc = CITIES[cityKey];
-      return generateMockData({ city: loc.name, country: loc.country });
+    const searchKey = params.city.trim().toLowerCase();
+    const foundCity = CITIES_DATA.find(
+      (c) => c.name.toLowerCase() === searchKey || c.state.toLowerCase() === searchKey
+    );
+    if (foundCity) {
+      return generateMockData({ city: foundCity.name, country: foundCity.country });
     }
   }
   
   if (params.lat && params.lon) {
     // A simple reverse lookup simulation
-    for (const key in CITIES) {
-      const city = CITIES[key];
+    for (const city of CITIES_DATA) {
       if (Math.abs(city.lat - params.lat) < 0.5 && Math.abs(city.lon - params.lon) < 0.5) {
         return generateMockData({ city: city.name, country: city.country });
       }
@@ -79,6 +86,6 @@ export function getMockWeatherData(params: { city?: string; lat?: number; lon?: 
   }
 
   // Default to Delhi
-  const defaultCity = CITIES['delhi'];
+  const defaultCity = CITIES_DATA.find(c => c.name === 'Delhi')!;
   return generateMockData({ city: defaultCity.name, country: defaultCity.country });
 }
