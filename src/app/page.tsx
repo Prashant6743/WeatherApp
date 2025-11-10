@@ -22,6 +22,8 @@ export default async function Page({
   let weatherData;
   let error;
   let locationName = city || 'Loading...';
+  let minDailyTemp = 0;
+  let maxDailyTemp = 40;
 
   if (hasLocation) {
     try {
@@ -31,6 +33,13 @@ export default async function Page({
         lon: lon ? parseFloat(lon) : undefined,
       });
       locationName = weatherData.current.city;
+      
+      // Calculate min and max for the slider range
+      if (weatherData.daily.length > 0) {
+        minDailyTemp = Math.min(...weatherData.daily.map(d => d.tempLow));
+        maxDailyTemp = Math.max(...weatherData.daily.map(d => d.tempHigh));
+      }
+
     } catch (e) {
       console.error(e);
       error = 'Could not fetch weather data. Please try a different city.';
@@ -64,7 +73,7 @@ export default async function Page({
                 <WeatherAlerts alerts={weatherData.alerts} />
                 <CurrentWeather data={weatherData.current} />
                 <HourlyForecast data={weatherData.hourly} />
-                <DailyForecast data={weatherData.daily} />
+                <DailyForecast data={weatherData.daily} minTemp={minDailyTemp} maxTemp={maxDailyTemp} />
               </>
             ) : (
               !hasLocation && (

@@ -2,12 +2,15 @@ import type { DailyForecast } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import WeatherIcon from './WeatherIcon';
 import { formatUnixTime } from '@/lib/utils';
+import { Slider } from '@/components/ui/slider';
 
 interface DailyForecastProps {
   data: DailyForecast[];
+  minTemp: number;
+  maxTemp: number;
 }
 
-export default function DailyForecast({ data }: DailyForecastProps) {
+export default function DailyForecast({ data, minTemp, maxTemp }: DailyForecastProps) {
   return (
     <Card className="w-full">
       <CardHeader>
@@ -16,19 +19,21 @@ export default function DailyForecast({ data }: DailyForecastProps) {
       <CardContent>
         <ul className="space-y-4">
           {data.map((day, index) => (
-            <li key={day.date} className="flex items-center justify-between gap-4">
-              <p className="font-medium w-1/4">
+            <li key={day.date} className="grid grid-cols-3 items-center gap-4">
+              <p className="font-medium">
                 {index === 0 ? "Today" : formatUnixTime(day.date, "eee")}
               </p>
-              <WeatherIcon condition={day.condition} className="w-8 h-8" />
-              <div className="w-1/3 flex justify-end gap-2 text-muted-foreground">
-                <span>{Math.round(day.tempLow)}°</span>
-                <div className="w-16 h-1.5 bg-muted rounded-full my-auto">
-                    <div 
-                        className="h-1.5 bg-gradient-to-r from-blue-400 to-orange-400 rounded-full"
-                    ></div>
-                </div>
-                <span>{Math.round(day.tempHigh)}°</span>
+              <WeatherIcon condition={day.condition} className="w-8 h-8 justify-self-center" />
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <span className="w-6 text-right">{Math.round(day.tempLow)}°</span>
+                 <Slider
+                    value={[day.tempLow]}
+                    max={maxTemp}
+                    min={minTemp}
+                    disabled
+                    className="w-24"
+                    />
+                <span className="w-6 text-left">{Math.round(day.tempHigh)}°</span>
               </div>
             </li>
           ))}
