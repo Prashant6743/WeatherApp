@@ -1,3 +1,4 @@
+
 "use server";
 
 import type { WeatherData, CurrentWeather, HourlyForecast, DailyForecast, WeatherAlert } from '@/lib/types';
@@ -10,17 +11,38 @@ async function getCoordsForCity(city: string): Promise<{ lat: number; lon: numbe
     if (!API_KEY) {
         throw new Error('OpenWeatherMap API key is not configured.');
     }
-    const url = `https://api.openweathermap.org/geo/1.0/direct?q=${city},IN&limit=1&appid=${API_KEY}`;
-    const response = await fetch(url, { next: { revalidate: 3600 } }); // Cache for 1 hour
+    
+    // First attempt: search for the city within India
+    let url = `https://api.openweathermap.org/geo/1.0/direct?q=${city},IN&limit=1&appid=${API_KEY}`;
+    let response = await fetch(url, { next: { revalidate: 3600 } }); // Cache for 1 hour
+    
     if (!response.ok) {
         console.error("Error fetching city coordinates:", response.statusText);
+        // Don't return null immediately, try the fallback
+    } else {
+      const data = await response.json();
+      if (data.length > 0) {
+          const { lat, lon, name, country } = data[0];
+          return { lat, lon, name, country };
+      }
+    }
+
+    // Fallback attempt: search for the city globally if the first attempt fails
+    console.log(`Could not find ${city} in India, trying global search...`);
+    url = `https://api.openweathermap.org/geo/1.0/direct?q=${city}&limit=1&appid=${API_KEY}`;
+    response = await fetch(url, { next: { revalidate: 3600 } });
+
+    if (!response.ok) {
+        console.error("Error fetching city coordinates on fallback:", response.statusText);
         return null;
     }
+
     const data = await response.json();
     if (data.length > 0) {
         const { lat, lon, name, country } = data[0];
         return { lat, lon, name, country };
     }
+
     return null;
 }
 
