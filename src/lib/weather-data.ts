@@ -60,11 +60,14 @@ function generateMockData(location: { city: string, country: string }): WeatherD
 }
 
 export function getMockWeatherData(params: { city?: string; lat?: number; lon?: number }): WeatherData {
-  if (params.city && CITIES[params.city.toLowerCase()]) {
-    const loc = CITIES[params.city.toLowerCase()];
-    return generateMockData({ city: loc.name, country: loc.country });
+  if (params.city) {
+    const cityKey = params.city.toLowerCase();
+    if (CITIES[cityKey]) {
+      const loc = CITIES[cityKey];
+      return generateMockData({ city: loc.name, country: loc.country });
+    }
   }
-
+  
   if (params.lat && params.lon) {
     // A simple reverse lookup simulation
     for (const key in CITIES) {
