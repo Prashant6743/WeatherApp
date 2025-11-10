@@ -10,7 +10,7 @@ async function getCoordsForCity(city: string): Promise<{ lat: number; lon: numbe
     if (!API_KEY) {
         throw new Error('OpenWeatherMap API key is not configured.');
     }
-    const url = `https://api.openweathermap.org/geo/1.0/direct?q=${city}&limit=1&appid=${API_KEY}`;
+    const url = `https://api.openweathermap.org/geo/1.0/direct?q=${city},IN&limit=1&appid=${API_KEY}`;
     const response = await fetch(url, { next: { revalidate: 3600 } }); // Cache for 1 hour
     if (!response.ok) {
         console.error("Error fetching city coordinates:", response.statusText);
