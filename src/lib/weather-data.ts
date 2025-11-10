@@ -1,11 +1,11 @@
-import type { WeatherData, CurrentWeather, HourlyForecast, DailyForecast, WeatherAlert } from './types';
-import cityData from '@/data/indian-cities.json';
+
+import type { WeatherData, CurrentWeather, HourlyForecast, WeatherAlert } from './types';
+import cityData from '@/data/indian-cities-with-coords.json';
 import { getDay, getHours, set } from 'date-fns';
 
-const cities: { name: string; state: string }[] = cityData;
+const cities: { name: string; state: string; lat: number; lon: number }[] = cityData;
 
 // Simple haversine distance function to find "nearby" city for lat/lon
-// This is a very rough simulation
 function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
     const R = 6371; // Radius of Earth in km
     const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -17,18 +17,6 @@ function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
 }
-
-// Dummy lat/lon for our mock cities for simulation
-const cityCoords = cities.map((city) => {
-    // This is a very rough and unrealistic distribution for demonstration.
-    const seed = city.name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    return {
-        ...city,
-        lat: 8 + (seed % 28), // India's lat ranges roughly from 8 to 37
-        lon: 68 + (seed % 30) // India's lon ranges roughly from 68 to 98
-    };
-});
-
 
 function seededRandom(seed: number) {    
     let x = Math.sin(seed) * 10000;
@@ -145,12 +133,16 @@ export function getMockWeatherData(params: { city?: string, lat?: number, lon?: 
     let cityInfo;
 
     if (city) {
-      cityInfo = cities.find(c => c.name.toLowerCase() === city.toLowerCase() || c.state.toLowerCase() === city.toLowerCase());
+      cityInfo = cities.find(c => c.name.toLowerCase() === city.toLowerCase());
+      if (!cityInfo) {
+        // Fallback to searching by state if city is not found directly
+        cityInfo = cities.find(c => c.state.toLowerCase() === city.toLowerCase());
+      }
     } else if (lat && lon) {
-      // Simulate finding the nearest city
-      let closestCity = cityCoords[0];
+      // Find the nearest city
+      let closestCity = cities[0];
       let minDistance = Infinity;
-      for (const c of cityCoords) {
+      for (const c of cities) {
           const distance = haversineDistance(lat, lon, c.lat, c.lon);
           if (distance < minDistance) {
               minDistance = distance;
