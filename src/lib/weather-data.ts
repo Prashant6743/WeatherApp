@@ -19,7 +19,7 @@ function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
 }
 
 // Dummy lat/lon for our mock cities for simulation
-const cityCoords = cities.map((city, i) => {
+const cityCoords = cities.map((city) => {
     // This is a very rough and unrealistic distribution for demonstration.
     const seed = city.name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     return {
