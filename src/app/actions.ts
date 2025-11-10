@@ -118,6 +118,7 @@ export async function getWeather(params: {
         humidity: data.current.humidity,
         sunrise: data.current.sunrise,
         sunset: data.current.sunset,
+        dt: data.current.dt,
     };
 
     const hourly: HourlyForecast[] = data.hourly.slice(0, 24).map((hour: any) => ({

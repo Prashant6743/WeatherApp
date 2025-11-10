@@ -9,6 +9,7 @@ export interface CurrentWeather {
   humidity: number;
   sunrise: number; // unix timestamp
   sunset: number; // unix timestamp
+  dt: number; // unix timestamp
 }
 
 export interface HourlyForecast {

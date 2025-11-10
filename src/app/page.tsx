@@ -2,7 +2,7 @@ import { Sun } from 'lucide-react';
 import { Suspense } from 'react';
 
 import { getWeather } from '@/app/actions';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { LocationHandler } from '@/components/weather/LocationHandler';
 import { SearchForm } from '@/components/weather/SearchForm';
 import CurrentWeather from '@/components/weather/CurrentWeather';
@@ -11,12 +11,7 @@ import DailyForecast from '@/components/weather/DailyForecast';
 import WeatherAlerts from '@/components/weather/WeatherAlerts';
 import Loading from './loading';
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: { city?: string; lat?: string; lon?: string };
-}) {
-  const { city, lat, lon } = searchParams;
+async function WeatherContent({ city, lat, lon }: { city?: string; lat?: string; lon?: string }) {
   const hasLocation = city || (lat && lon);
 
   let weatherData;
@@ -34,10 +29,9 @@ export default async function Page({
       });
       locationName = weatherData.current.city;
       
-      // Calculate min and max for the slider range
       if (weatherData.daily.length > 0) {
-        minDailyTemp = Math.min(...weatherData.daily.map(d => d.tempLow));
-        maxDailyTemp = Math.max(...weatherData.daily.map(d => d.tempHigh));
+        minDailyTemp = Math.floor(Math.min(...weatherData.daily.map(d => d.tempLow)));
+        maxDailyTemp = Math.ceil(Math.max(...weatherData.daily.map(d => d.tempHigh)));
       }
 
     } catch (e) {
@@ -46,6 +40,46 @@ export default async function Page({
       locationName = city || 'Unknown Location';
     }
   }
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-3xl font-bold font-headline">
+        {locationName}
+      </h2>
+      {error && <p className="text-destructive">{error}</p>}
+      {weatherData ? (
+        <>
+          <WeatherAlerts alerts={weatherData.alerts} />
+          <CurrentWeather data={weatherData.current} />
+          <HourlyForecast data={weatherData.hourly} />
+          <DailyForecast data={weatherData.daily} minTemp={minDailyTemp} maxTemp={maxDailyTemp} />
+        </>
+      ) : (
+        !hasLocation && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Welcome to WeatherWise</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground">
+                Searching for your location or enter a city above to get the weather forecast.
+              </p>
+            </CardContent>
+          </Card>
+        )
+      )}
+    </div>
+  );
+}
+
+
+export default function Page({
+  searchParams,
+}: {
+  searchParams: { city?: string; lat?: string; lon?: string };
+}) {
+  const { city, lat, lon } = searchParams;
+  const searchKey = `${city || ''}-${lat || ''}-${lon || ''}`;
 
   return (
     <div className="min-h-screen bg-background font-body text-foreground">
@@ -62,38 +96,12 @@ export default async function Page({
         </div>
       </header>
       <main className="container mx-auto max-w-3xl p-4">
-        <Suspense fallback={<Loading />} key={city || `${lat}-${lon}`}>
-          <div className="space-y-6">
-            <h2 className="text-3xl font-bold font-headline">
-              {locationName}
-            </h2>
-            {error && <p className="text-destructive">{error}</p>}
-            {weatherData ? (
-              <>
-                <WeatherAlerts alerts={weatherData.alerts} />
-                <CurrentWeather data={weatherData.current} />
-                <HourlyForecast data={weatherData.hourly} />
-                <DailyForecast data={weatherData.daily} minTemp={minDailyTemp} maxTemp={maxDailyTemp} />
-              </>
-            ) : (
-              !hasLocation && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Welcome to WeatherWise</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">
-                      Searching for your location or enter a city above to get the weather forecast.
-                    </p>
-                  </CardContent>
-                </Card>
-              )
-            )}
-          </div>
+        <Suspense fallback={<Loading />} key={searchKey}>
+          <WeatherContent city={city} lat={lat} lon={lon} />
         </Suspense>
       </main>
       <footer className="py-6 text-center text-sm text-muted-foreground">
-        <p>Powered by Next.js and ShadCN UI.</p>
+        <p>Powered by Next.js and OpenWeatherMap.</p>
       </footer>
     </div>
   );
