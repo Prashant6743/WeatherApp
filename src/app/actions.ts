@@ -12,35 +12,35 @@ async function getCoordsForCity(city: string): Promise<{ lat: number; lon: numbe
         throw new Error('OpenWeatherMap API key is not configured.');
     }
     
+    const encodedCity = encodeURIComponent(city);
+
     // First attempt: search for the city within India
-    let url = `https://api.openweathermap.org/geo/1.0/direct?q=${city},IN&limit=1&appid=${API_KEY}`;
+    let url = `https://api.openweathermap.org/geo/1.0/direct?q=${encodedCity},IN&limit=1&appid=${API_KEY}`;
     let response = await fetch(url, { next: { revalidate: 3600 } }); // Cache for 1 hour
     
-    if (!response.ok) {
-        console.error("Error fetching city coordinates:", response.statusText);
-        // Don't return null immediately, try the fallback
-    } else {
+    if (response.ok) {
       const data = await response.json();
       if (data.length > 0) {
           const { lat, lon, name, country } = data[0];
           return { lat, lon, name, country };
       }
+    } else {
+        console.error("Error fetching city coordinates for India:", response.statusText);
     }
 
-    // Fallback attempt: search for the city globally if the first attempt fails
+    // Fallback attempt: search for the city globally
     console.log(`Could not find ${city} in India, trying global search...`);
-    url = `https://api.openweathermap.org/geo/1.0/direct?q=${city}&limit=1&appid=${API_KEY}`;
+    url = `https://api.openweathermap.org/geo/1.0/direct?q=${encodedCity}&limit=1&appid=${API_KEY}`;
     response = await fetch(url, { next: { revalidate: 3600 } });
 
-    if (!response.ok) {
-        console.error("Error fetching city coordinates on fallback:", response.statusText);
-        return null;
-    }
-
-    const data = await response.json();
-    if (data.length > 0) {
-        const { lat, lon, name, country } = data[0];
-        return { lat, lon, name, country };
+    if (response.ok) {
+        const data = await response.json();
+        if (data.length > 0) {
+            const { lat, lon, name, country } = data[0];
+            return { lat, lon, name, country };
+        }
+    } else {
+         console.error("Error fetching city coordinates on fallback:", response.statusText);
     }
 
     return null;
@@ -71,8 +71,8 @@ export async function getWeather(params: {
     }
 
     let { city, lat, lon } = params;
-    let locationName: string | undefined = city;
-    let country: string = 'N/A';
+    let locationName: string | undefined;
+    let country: string | undefined;
 
     if (city) {
         const coords = await getCoordsForCity(city);
@@ -80,18 +80,18 @@ export async function getWeather(params: {
             lat = coords.lat;
             lon = coords.lon;
             locationName = coords.name;
-            country = coords.country
+            country = coords.country;
         } else {
             throw new Error(`Could not find location data for city: ${city}`);
         }
-    } else if (lat && lon) {
+    } else if (lat !== undefined && lon !== undefined) {
         const cityInfo = await getCityForCoords(lat, lon);
         if (cityInfo) {
             locationName = cityInfo.name;
             country = cityInfo.country;
         }
     } else {
-        throw new Error('Location information must be provided.');
+        throw new Error('Location information must be provided (city or lat/lon).');
     }
     
     if (lat === undefined || lon === undefined) {
@@ -108,8 +108,8 @@ export async function getWeather(params: {
     const data = await response.json();
 
     const current: CurrentWeather = {
-        city: locationName || 'Unknown',
-        country: country,
+        city: locationName || 'Unknown Location',
+        country: country || 'N/A',
         temperature: data.current.temp,
         condition: data.current.weather[0].main,
         conditionDescription: data.current.weather[0].description,
