@@ -27,7 +27,7 @@ export default function CurrentWeather({ data }: CurrentWeatherProps) {
       <CardContent>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
           <div className="flex items-center gap-4">
-            <WeatherIcon condition={data.condition} className="w-20 h-20" />
+            <WeatherIcon iconCode={data.conditionIcon} condition={data.condition} className="w-20 h-20" />
             <div>
               <p className="text-6xl font-bold">{Math.round(data.temperature)}°C</p>
               <p className="text-muted-foreground capitalize">{data.conditionDescription}</p>

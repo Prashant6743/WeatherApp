@@ -23,13 +23,13 @@ export default function DailyForecast({ data, minTemp, maxTemp }: DailyForecastP
               <p className="font-medium">
                 {index === 0 ? "Today" : formatUnixTime(day.date, "eee")}
               </p>
-              <WeatherIcon condition={day.condition} className="w-8 h-8 justify-self-center" />
+              <WeatherIcon iconCode={day.conditionIcon} condition={day.condition} className="w-8 h-8 justify-self-center" />
               <div className="flex items-center gap-2 text-muted-foreground">
                 <span className="w-6 text-right">{Math.round(day.tempLow)}°</span>
                  <Slider
-                    value={[day.tempLow]}
-                    max={maxTemp}
-                    min={minTemp}
+                    value={[day.tempLow, day.tempHigh]}
+                    max={maxTemp + 5}
+                    min={minTemp - 5}
                     disabled
                     className="w-24"
                     />

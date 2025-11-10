@@ -22,7 +22,7 @@ export default function HourlyForecast({ data }: HourlyForecastProps) {
                 <p className="text-sm text-muted-foreground">
                   {formatUnixTime(hour.time, "ha")}
                 </p>
-                <WeatherIcon condition={hour.condition} className="w-10 h-10" />
+                <WeatherIcon iconCode={hour.conditionIcon} condition={hour.condition} className="w-10 h-10" />
                 <p className="font-bold text-lg">{Math.round(hour.temperature)}°</p>
               </div>
             ))}

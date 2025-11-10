@@ -1,23 +1,124 @@
 "use server";
 
-import { getMockWeatherData } from '@/lib/weather-data';
-import type { WeatherData } from '@/lib/types';
+import type { WeatherData, CurrentWeather, HourlyForecast, DailyForecast, WeatherAlert } from '@/lib/types';
 import { redirect } from 'next/navigation';
+
+const API_KEY = process.env.OPENWEATHERMAP_API_KEY;
+const BASE_URL = 'https://api.openweathermap.org/data/2.5';
+
+async function getCoordsForCity(city: string): Promise<{ lat: number; lon: number; name: string; country: string } | null> {
+    if (!API_KEY) {
+        throw new Error('OpenWeatherMap API key is not configured.');
+    }
+    const url = `https://api.openweathermap.org/geo/1.0/direct?q=${city}&limit=1&appid=${API_KEY}`;
+    const response = await fetch(url, { next: { revalidate: 3600 } }); // Cache for 1 hour
+    if (!response.ok) {
+        console.error("Error fetching city coordinates:", response.statusText);
+        return null;
+    }
+    const data = await response.json();
+    if (data.length > 0) {
+        const { lat, lon, name, country } = data[0];
+        return { lat, lon, name, country };
+    }
+    return null;
+}
+
+async function getCityForCoords(lat: number, lon: number): Promise<{ name: string, country: string } | null> {
+    if (!API_KEY) throw new Error("API key not configured");
+    const url = `https://api.openweathermap.org/geo/1.0/reverse?lat=${lat}&lon=${lon}&limit=1&appid=${API_KEY}`;
+    const response = await fetch(url, { next: { revalidate: 3600 } }); // Cache for 1 hour
+    if (!response.ok) {
+        console.error("Error fetching city name:", response.statusText);
+        return null;
+    }
+    const data = await response.json();
+    if (data.length > 0) {
+        return { name: data[0].name, country: data[0].country };
+    }
+    return null;
+}
 
 export async function getWeather(params: {
   city?: string;
   lat?: number;
   lon?: number;
 }): Promise<WeatherData> {
-  // In a real app, you would fetch from a weather API here.
-  // We're using mock data for this example.
-  await new Promise(resolve => setTimeout(resolve, 500)); // Simulate network delay
-  
-  if (!params.city && !params.lat && !params.lon) {
-    throw new Error('Location information must be provided.');
-  }
+    if (!API_KEY) {
+        throw new Error('OpenWeatherMap API key is not configured.');
+    }
 
-  return getMockWeatherData(params);
+    let { city, lat, lon } = params;
+    let locationName: string | undefined = city;
+    let country: string = 'N/A';
+
+    if (city) {
+        const coords = await getCoordsForCity(city);
+        if (coords) {
+            lat = coords.lat;
+            lon = coords.lon;
+            locationName = coords.name;
+            country = coords.country
+        } else {
+            throw new Error(`Could not find location data for city: ${city}`);
+        }
+    } else if (lat && lon) {
+        const cityInfo = await getCityForCoords(lat, lon);
+        if (cityInfo) {
+            locationName = cityInfo.name;
+            country = cityInfo.country;
+        }
+    } else {
+        throw new Error('Location information must be provided.');
+    }
+    
+    if (lat === undefined || lon === undefined) {
+         throw new Error('Could not determine coordinates for the given location.');
+    }
+
+    const url = `${BASE_URL}/onecall?lat=${lat}&lon=${lon}&exclude=minutely&appid=${API_KEY}&units=metric`;
+    const response = await fetch(url, { next: { revalidate: 600 } }); // Cache for 10 minutes
+
+    if (!response.ok) {
+        throw new Error(`Failed to fetch weather data: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+
+    const current: CurrentWeather = {
+        city: locationName || 'Unknown',
+        country: country,
+        temperature: data.current.temp,
+        condition: data.current.weather[0].main,
+        conditionDescription: data.current.weather[0].description,
+        conditionIcon: data.current.weather[0].icon,
+        windSpeed: data.current.wind_speed,
+        humidity: data.current.humidity,
+        sunrise: data.current.sunrise,
+        sunset: data.current.sunset,
+    };
+
+    const hourly: HourlyForecast[] = data.hourly.slice(0, 24).map((hour: any) => ({
+        time: hour.dt,
+        temperature: hour.temp,
+        condition: hour.weather[0].main,
+        conditionIcon: hour.weather[0].icon,
+    }));
+
+    const daily: DailyForecast[] = data.daily.slice(0, 7).map((day: any) => ({
+        date: day.dt,
+        tempHigh: day.temp.max,
+        tempLow: day.temp.min,
+        condition: day.weather[0].main,
+        conditionIcon: day.weather[0].icon,
+    }));
+
+    const alerts: WeatherAlert[] = (data.alerts || []).map((alert: any) => ({
+        title: alert.event,
+        description: alert.description,
+    }));
+
+    return { current, hourly, daily, alerts };
 }
 
 export async function searchCity(formData: FormData) {

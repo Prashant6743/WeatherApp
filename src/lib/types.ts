@@ -2,8 +2,9 @@ export interface CurrentWeather {
   city: string;
   country: string;
   temperature: number;
-  condition: "Clear" | "Clouds" | "Rain" | "Drizzle" | "Thunderstorm" | "Snow" | "Mist" | "Fog";
+  condition: "Clear" | "Clouds" | "Rain" | "Drizzle" | "Thunderstorm" | "Snow" | "Mist" | "Fog" | "Smoke" | "Haze" | "Dust" | "Sand" | "Ash" | "Squall" | "Tornado";
   conditionDescription: string;
+  conditionIcon: string;
   windSpeed: number;
   humidity: number;
   sunrise: number; // unix timestamp
@@ -13,14 +14,16 @@ export interface CurrentWeather {
 export interface HourlyForecast {
   time: number; // unix timestamp
   temperature: number;
-  condition: "Clear" | "Clouds" | "Rain" | "Drizzle" | "Thunderstorm" | "Snow" | "Mist" | "Fog";
+  condition: "Clear" | "Clouds" | "Rain" | "Drizzle" | "Thunderstorm" | "Snow" | "Mist" | "Fog" | "Smoke" | "Haze" | "Dust" | "Sand" | "Ash" | "Squall" | "Tornado";
+  conditionIcon: string;
 }
 
 export interface DailyForecast {
   date: number; // unix timestamp
   tempHigh: number;
   tempLow: number;
-  condition: "Clear" | "Clouds" | "Rain" | "Drizzle" | "Thunderstorm" | "Snow" | "Mist" | "Fog";
+  condition: "Clear" | "Clouds" | "Rain" | "Drizzle" | "Thunderstorm" | "Snow" | "Mist" | "Fog" | "Smoke" | "Haze" | "Dust" | "Sand" | "Ash" | "Squall" | "Tornado";
+  conditionIcon: string;
 }
 
 export interface WeatherAlert {
