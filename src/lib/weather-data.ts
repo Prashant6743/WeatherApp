@@ -19,11 +19,15 @@ function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
 }
 
 // Dummy lat/lon for our mock cities for simulation
-const cityCoords = cities.map((city, i) => ({
-    ...city,
-    lat: 10 + (i % 20),
-    lon: 70 + (i % 20)
-}));
+const cityCoords = cities.map((city, i) => {
+    // This is a very rough and unrealistic distribution for demonstration.
+    const seed = city.name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    return {
+        ...city,
+        lat: 8 + (seed % 28), // India's lat ranges roughly from 8 to 37
+        lon: 68 + (seed % 30) // India's lon ranges roughly from 68 to 98
+    };
+});
 
 
 function seededRandom(seed: number) {    
@@ -155,6 +159,7 @@ export function getMockWeatherData(params: { city?: string, lat?: number, lon?: 
       }
       cityInfo = closestCity;
     } else {
+        // Default to Delhi if no location is provided
         cityInfo = cities.find(c => c.name === 'Delhi');
     }
     
