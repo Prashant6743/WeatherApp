@@ -27,7 +27,7 @@ export function LocationHandler() {
             title: "Location Access Denied",
             description: "Falling back to a default location. Search for a city to see its weather.",
           })
-          router.push('/?city=New York');
+          router.push('/?city=Delhi');
         }
       );
     }
