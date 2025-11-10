@@ -62,7 +62,7 @@ async function WeatherContent({ city, lat, lon }: { city?: string; lat?: string;
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground">
-                Searching for your location or enter a city above to get the weather forecast.
+                Detecting your location or enter a city above to get the weather forecast.
               </p>
             </CardContent>
           </Card>
@@ -101,7 +101,7 @@ export default function Page({
         </Suspense>
       </main>
       <footer className="py-6 text-center text-sm text-muted-foreground">
-        <p>Powered by Next.js and OpenWeatherMap.</p>
+        <p>Powered by Next.js and mock weather data.</p>
       </footer>
     </div>
   );

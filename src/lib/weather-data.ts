@@ -4,6 +4,28 @@ import { getDay, getHours, set } from 'date-fns';
 
 const cities: { name: string; state: string }[] = cityData;
 
+// Simple haversine distance function to find "nearby" city for lat/lon
+// This is a very rough simulation
+function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
+    const R = 6371; // Radius of Earth in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+}
+
+// Dummy lat/lon for our mock cities for simulation
+const cityCoords = cities.map((city, i) => ({
+    ...city,
+    lat: 10 + (i % 20),
+    lon: 70 + (i % 20)
+}));
+
+
 function seededRandom(seed: number) {    
     let x = Math.sin(seed) * 10000;
     return x - Math.floor(x);
@@ -36,13 +58,7 @@ function getIconCode(condition: Condition, isDay: boolean): string {
     }
 }
 
-function generateMockData(city: string, date: Date): WeatherData {
-    const cityInfo = cities.find(c => c.name.toLowerCase() === city.toLowerCase() || c.state.toLowerCase() === city.toLowerCase());
-    
-    if (!cityInfo) {
-      throw new Error(`City "${city}" not found in the mock data set.`);
-    }
-
+function generateMockData(cityInfo: { name: string; state: string }, date: Date): WeatherData {
     const todaySeed = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
     const citySeed = cityInfo.name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     const baseSeed = todaySeed + citySeed;
@@ -83,7 +99,7 @@ function generateMockData(city: string, date: Date): WeatherData {
             condition: condition,
             conditionIcon: getIconCode(condition, isHourDay),
         };
-    });
+    }).slice(0, 12); // Only show next 12 hours
 
     // Daily Forecast
     const daily: DailyForecast[] = Array.from({ length: 7 }, (_, i) => {
@@ -120,8 +136,32 @@ function generateMockData(city: string, date: Date): WeatherData {
     return { current, hourly, daily, alerts };
 }
 
-export function getMockWeatherData(city: string | undefined): WeatherData {
-    const targetCity = city || 'Delhi';
+export function getMockWeatherData(params: { city?: string, lat?: number, lon?: number }): WeatherData {
+    const { city, lat, lon } = params;
+    let cityInfo;
+
+    if (city) {
+      cityInfo = cities.find(c => c.name.toLowerCase() === city.toLowerCase() || c.state.toLowerCase() === city.toLowerCase());
+    } else if (lat && lon) {
+      // Simulate finding the nearest city
+      let closestCity = cityCoords[0];
+      let minDistance = Infinity;
+      for (const c of cityCoords) {
+          const distance = haversineDistance(lat, lon, c.lat, c.lon);
+          if (distance < minDistance) {
+              minDistance = distance;
+              closestCity = c;
+          }
+      }
+      cityInfo = closestCity;
+    } else {
+        cityInfo = cities.find(c => c.name === 'Delhi');
+    }
+    
+    if (!cityInfo) {
+      throw new Error(`City "${city}" not found in the mock data set.`);
+    }
+
     const today = new Date();
-    return generateMockData(targetCity, today);
+    return generateMockData(cityInfo, today);
 }

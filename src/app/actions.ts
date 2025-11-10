@@ -12,15 +12,18 @@ export async function getWeather(params: {
 }): Promise<WeatherData> {
     const { city, lat, lon } = params;
 
+    // The mock data generator can now accept lat/lon, so we don't need a separate function.
+    // The generator will use a default city if no location is provided.
+    // It will simulate finding a nearby city for lat/lon coordinates.
     if (!city && !(lat && lon)) {
-         throw new Error('Location information must be provided (city or lat/lon).');
+         console.log("No location provided, falling back to default.");
     }
 
     // Use a timeout to simulate network latency
     await new Promise(resolve => setTimeout(resolve, 500));
 
     try {
-        const weatherData = getMockWeatherData(city);
+        const weatherData = getMockWeatherData({ city, lat, lon });
         return weatherData;
     } catch (error) {
         console.error(error);
