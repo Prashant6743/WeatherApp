@@ -11,6 +11,7 @@ import DailyForecast from '@/components/weather/DailyForecast';
 import WeatherAlerts from '@/components/weather/WeatherAlerts';
 import Loading from './loading';
 import { LocationButton } from '@/components/weather/LocationButton';
+import { UnitToggle } from '@/components/weather/UnitToggle';
 
 async function WeatherContent({ city, lat, lon }: { city?: string; lat?: string; lon?: string }) {
   const hasLocation = city || (lat && lon);
@@ -93,6 +94,7 @@ export default function Page({
           <div className="flex items-center gap-2">
             <SearchForm />
             <LocationButton />
+            <UnitToggle />
           </div>
         </div>
       </header>

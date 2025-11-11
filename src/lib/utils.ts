@@ -9,3 +9,7 @@ export function cn(...inputs: ClassValue[]) {
 export function formatUnixTime(timestamp: number, formatString: string): string {
   return format(new Date(timestamp * 1000), formatString);
 }
+
+export function celsiusToFahrenheit(celsius: number): number {
+  return (celsius * 9/5) + 32;
+}

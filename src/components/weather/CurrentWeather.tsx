@@ -4,7 +4,8 @@ import type { CurrentWeather } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import WeatherIcon from './WeatherIcon';
 import { Droplets } from 'lucide-react';
-import { formatUnixTime } from '@/lib/utils';
+import { formatUnixTime, celsiusToFahrenheit } from '@/lib/utils';
+import { useTemperatureUnit } from '@/context/TemperatureUnitContext';
 
 interface CurrentWeatherProps {
   data: CurrentWeather;
@@ -12,6 +13,9 @@ interface CurrentWeatherProps {
 
 export default function CurrentWeather({ data }: CurrentWeatherProps) {
   const currentDate = formatUnixTime(data.dt, "eeee, MMMM d");
+  const { unit } = useTemperatureUnit();
+
+  const displayTemp = unit === 'C' ? data.temperature : celsiusToFahrenheit(data.temperature);
 
   return (
     <Card className="w-full">
@@ -35,7 +39,7 @@ export default function CurrentWeather({ data }: CurrentWeatherProps) {
                 </div>
                 <div className="flex items-baseline gap-2">
                     <span className="text-sm text-muted-foreground w-24">Temperature:</span>
-                    <span className="font-medium">{data.temperature.toFixed(1)}°C</span>
+                    <span className="font-medium">{displayTemp.toFixed(1)}°{unit}</span>
                 </div>
                 <div className="flex items-baseline gap-2">
                     <span className="text-sm text-muted-foreground w-24">Humidity:</span>
@@ -46,7 +50,7 @@ export default function CurrentWeather({ data }: CurrentWeatherProps) {
                 </div>
             </div>
             <div className="flex items-center justify-center">
-                 <p className="text-7xl font-bold">{data.temperature.toFixed(1)}°C</p>
+                 <p className="text-7xl font-bold">{displayTemp.toFixed(1)}°{unit}</p>
             </div>
         </div>
       </CardContent>
