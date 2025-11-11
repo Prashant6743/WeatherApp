@@ -46,7 +46,7 @@ export default function CurrentWeather({ data }: CurrentWeatherProps) {
                 </div>
             </div>
             <div className="flex items-center justify-center">
-                 <p className="text-7xl font-bold">{Math.round(data.temperature)}°C</p>
+                 <p className="text-7xl font-bold">{data.temperature.toFixed(1)}°C</p>
             </div>
         </div>
       </CardContent>
