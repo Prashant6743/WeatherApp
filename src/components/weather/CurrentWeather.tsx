@@ -3,7 +3,7 @@
 import type { CurrentWeather } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import WeatherIcon from './WeatherIcon';
-import { Droplets, Sunrise, Sunset, Wind } from 'lucide-react';
+import { Droplets, Wind } from 'lucide-react';
 import { formatUnixTime } from '@/lib/utils';
 
 interface CurrentWeatherProps {
@@ -36,14 +36,6 @@ export default function CurrentWeather({ data }: CurrentWeatherProps) {
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-muted-foreground"><Wind size={16} /> Wind Speed</span>
               <span className="font-medium">{Math.round(data.windSpeed)} km/h</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-muted-foreground"><Sunrise size={16} /> Sunrise</span>
-              <span className="font-medium">{formatUnixTime(data.sunrise, "h:mm a")}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-muted-foreground"><Sunset size={16} /> Sunset</span>
-              <span className="font-medium">{formatUnixTime(data.sunset, "h:mm a")}</span>
             </div>
           </div>
         </div>
