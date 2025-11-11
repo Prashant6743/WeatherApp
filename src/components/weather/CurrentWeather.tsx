@@ -3,7 +3,7 @@
 import type { CurrentWeather } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import WeatherIcon from './WeatherIcon';
-import { Droplets, Wind } from 'lucide-react';
+import { Droplets } from 'lucide-react';
 import { formatUnixTime } from '@/lib/utils';
 
 interface CurrentWeatherProps {
@@ -17,27 +17,37 @@ export default function CurrentWeather({ data }: CurrentWeatherProps) {
     <Card className="w-full">
       <CardHeader>
         <CardTitle>Current Weather</CardTitle>
-        <CardDescription>{currentDate}</CardDescription>
+        <CardDescription>{data.city}, {data.country}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
-          <div className="flex items-center gap-4">
-            <WeatherIcon iconCode={data.conditionIcon} condition={data.condition} className="w-20 h-20" />
-            <div>
-              <p className="text-6xl font-bold">{Math.round(data.temperature)}°C</p>
-              <p className="text-muted-foreground capitalize">{data.conditionDescription}</p>
+        <div className="flex flex-col sm:flex-row gap-8">
+            <div className="flex-1 space-y-4">
+                <div className="flex items-baseline gap-2">
+                    <span className="text-sm text-muted-foreground w-24">Date:</span>
+                    <span className="font-medium">{currentDate}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground w-24">Condition:</span>
+                    <div className="flex items-center gap-2 font-medium">
+                        <WeatherIcon iconCode={data.conditionIcon} condition={data.condition} className="w-6 h-6" />
+                        <span className="capitalize">{data.conditionDescription}</span>
+                    </div>
+                </div>
+                <div className="flex items-baseline gap-2">
+                    <span className="text-sm text-muted-foreground w-24">Temperature:</span>
+                    <span className="font-medium">{data.temperature.toFixed(1)}°C</span>
+                </div>
+                <div className="flex items-baseline gap-2">
+                    <span className="text-sm text-muted-foreground w-24">Humidity:</span>
+                    <div className='flex items-center gap-2 font-medium'>
+                      <Droplets size={16} className="text-muted-foreground" />
+                      <span>{Math.round(data.humidity)}%</span>
+                    </div>
+                </div>
             </div>
-          </div>
-          <div className="space-y-3 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-muted-foreground"><Droplets size={16} /> Humidity</span>
-              <span className="font-medium">{Math.round(data.humidity)}%</span>
+            <div className="flex items-center justify-center">
+                 <p className="text-7xl font-bold">{Math.round(data.temperature)}°C</p>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-muted-foreground"><Wind size={16} /> Wind Speed</span>
-              <span className="font-medium">{Math.round(data.windSpeed)} km/h</span>
-            </div>
-          </div>
         </div>
       </CardContent>
     </Card>
